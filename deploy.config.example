@@ -1,0 +1,11 @@
+# Deployment Configuration
+SERVER=<your_server_ip_or_hostname_here>
+PORT=22
+USER=<your_ssh_username_here>
+REMOTE_DIR="/home/n8n"
+N8N_URL=<your_n8n_url_here>
+
+# Local files
+LOCAL_COMPOSE_FILE="docker-compose.yml"
+LOCAL_ENV_FILE=".env"
+LOCAL_CUSTOM_DIR="custom"

@@ -1,0 +1,63 @@
+version: '3.7'
+
+services:
+  n8n:
+    build:
+      context: ./custom
+      dockerfile: Dockerfile
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=${POSTGRES_DB}
+      - DB_POSTGRESDB_USER=${POSTGRES_USER}
+      - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
+
+      # Basic Auth (uncomment if you want to enable it, but make sure to set strong credentials in the .env file)
+      # - N8N_BASIC_AUTH_ACTIVE=true
+      # - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER}
+      # - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD}
+
+      # Encryption and JWT secrets (uncomment if you want to set them, but make sure to use strong, random values in the .env file)
+      # - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      # - N8N_USER_MANAGEMENT_JWT_SECRET=${N8N_USER_MANAGEMENT_JWT_SECRET}
+
+      # Webhook and Host configuration (important for correct URL generation in n8n)
+      - N8N_HOST=${SUBDOMAIN}.${DOMAIN_NAME}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - WEBHOOK_URL=https://${SUBDOMAIN}.${DOMAIN_NAME}/
+      # - NODE_ENV=production
+
+      # Set timezone (optional, but recommended for correct timestamps in n8n)
+      - GENERIC_TIMEZONE=${N8N_TZ}
+
+      # Trust proxy (if you're behind a reverse proxy, which is common in production setups)
+      - N8N_TRUST_PROXY=true
+
+      # Allow external modules (if you have custom modules that require external dependencies, set this to *)
+      - NODE_FUNCTION_ALLOW_EXTERNAL=*
+
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  n8n_data:
+  postgres_data:

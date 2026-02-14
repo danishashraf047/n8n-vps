@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Credentials & config (use .example files)
+.env
+deploy.config
+
+# Optional: local backups if stored in repo
+backup/
+*.backup
+
+# Nginx configs (keep example)
+nginx-config/*
+!nginx-config/n8n.example.com
